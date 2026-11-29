@@ -1,0 +1,24 @@
+# OS and editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs and environment files
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Agent tooling
+.agents/
+skills-lock.json

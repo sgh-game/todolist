@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ToDoList — a quiet todo list</title>
+  <meta name="description" content="A small todo list. Add, edit, complete, and delete tasks. Everything stays in your browser.">
+  <meta name="theme-color" id="theme-color" content="#fafaf7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAFAF7'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='%232F6B4F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var theme = localStorage.getItem("todos.theme");
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        root.dataset.theme = theme;
+
+        var monitor = localStorage.getItem("todos.monitor");
+        var open = monitor === "open";
+        root.classList.toggle("monitor-open", open);
+      } catch (error) {
+        root.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=20261129a">
+</head>
+<body>
+  <div class="shell">
+    <main class="app">
+      <header class="masthead">
+        <div class="masthead-copy">
+          <h1>ToDoList</h1>
+          <p class="date" id="date"></p>
+        </div>
+        <div class="masthead-actions">
+          <div class="settings" id="settings">
+            <button class="theme-toggle settings-toggle" id="settings-toggle" type="button"
+                    aria-expanded="false" aria-controls="settings-menu" aria-label="Settings" title="Settings">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"
+                   fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+
+            <div class="settings-menu" id="settings-menu" hidden>
+              <label class="settings-item settings-item--toggle">
+                <span>Storage monitor</span>
+                <input type="checkbox" id="monitor-checkbox" class="settings-radio"
+                       aria-controls="monitor" aria-label="Storage monitor">
+                <span class="onoff" aria-hidden="true"></span>
+              </label>
+              <div class="settings-divider" role="separator"></div>
+              <button type="button" class="settings-item" id="import-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
+                     stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 13.5V16h12v-2.5"/>
+                </svg>
+                <span>Import</span>
+              </button>
+              <button type="button" class="settings-item" id="export-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true" fill="none"
+                     stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13V4m0 0 3.5 3.5M10 4 6.5 7.5M4 13.5V16h12v-2.5"/>
+                </svg>
+                <span>Export</span>
+              </button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+          </div>
+
+          <button class="theme-toggle" id="theme-toggle" type="button"
+                  aria-pressed="false" aria-label="Switch to dark theme">
+            <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.5 11.6A6.8 6.8 0 0 1 8.4 3.5a6.8 6.8 0 1 0 8.1 8.1Z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="3.6"/>
+              <path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M15.7 4.3l-1.1 1.1M5.4 14.6l-1.1 1.1"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <form class="add-form" id="add-form" autocomplete="off">
+        <label class="sr-only" for="new-task">New task</label>
+        <input id="new-task" name="text" type="text" maxlength="200"
+               placeholder="What needs doing?" required>
+        <button type="submit">Add</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="toolbar-row toolbar-row--filters">
+          <nav class="filters" aria-label="Filter tasks">
+            <button type="button" data-filter="all" class="is-active" aria-pressed="true">All</button>
+            <button type="button" data-filter="active" aria-pressed="false">Active</button>
+            <button type="button" data-filter="done" aria-pressed="false">Done</button>
+            <button type="button" data-filter="ended" aria-pressed="false">Ended</button>
+          </nav>
+          <label class="workspace-control" for="workspace-filter">
+            <span>Workspace</span>
+            <select id="workspace-filter">
+              <option value="all" selected>P &amp; W</option>
+              <option value="personal">Personal</option>
+              <option value="work">Work</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="toolbar-row toolbar-row--sort">
+          <label class="sort-control" for="sort-select">
+            <span>Sort</span>
+            <select id="sort-select">
+              <option value="importance" selected>Importance</option>
+              <option value="created">Created time</option>
+              <option value="due">End time</option>
+            </select>
+          </label>
+          <button type="button" class="sort-dir" id="sort-direction"
+                  data-direction="desc" aria-label="Sort decreasing" title="Decreasing">
+            <svg class="icon-desc" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 4v11m0 0 4-4m-4 4-4-4"/>
+            </svg>
+            <svg class="icon-asc" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 16V5m0 0 4 4m-4-4-4 4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <ul class="task-list" id="task-list"></ul>
+
+      <p class="empty" id="empty" hidden></p>
+
+      <p class="status" id="count" aria-live="polite"></p>
+    </main>
+
+    <aside class="monitor" id="monitor" aria-labelledby="monitor-title">
+      <header class="monitor-head">
+        <h2 id="monitor-title">Storage</h2>
+        <p class="monitor-status" id="m-status" data-tone="idle">
+          <span class="monitor-dot" aria-hidden="true"></span>
+          <span id="m-status-text">Reading…</span>
+        </p>
+      </header>
+
+      <dl class="monitor-stats">
+        <div><dt>Key</dt><dd id="m-key" class="mono">todos.v1</dd></div>
+        <div><dt>Tasks</dt><dd id="m-tasks" class="mono">0</dd></div>
+        <div><dt>Size</dt><dd id="m-size" class="mono">0 B</dd></div>
+        <div><dt>Quota</dt><dd id="m-quota" class="mono">0%</dd></div>
+      </dl>
+
+      <div class="monitor-meter" aria-hidden="true"><span id="m-bar" data-level="low"></span></div>
+
+      <dl class="monitor-stats monitor-stats--plain">
+        <div><dt>Last write</dt><dd id="m-last" class="mono">—</dd></div>
+        <div><dt>Writes (session)</dt><dd id="m-writes" class="mono">0</dd></div>
+      </dl>
+
+      <section class="monitor-block">
+        <h3>Recent writes</h3>
+        <ol class="monitor-log" id="m-log"></ol>
+      </section>
+
+      <section class="monitor-block">
+        <h3>Stored value</h3>
+        <pre class="monitor-raw" id="m-raw">Nothing stored.</pre>
+      </section>
+
+      <div class="monitor-actions">
+        <button type="button" id="m-copy">Copy</button>
+        <button type="button" id="m-export">Export</button>
+        <button type="button" id="m-clear" class="is-danger">Clear</button>
+      </div>
+
+      <p class="monitor-note">Local to this browser. Size is counted as UTF-16; quota is a browser estimate. Session metrics reset on reload.</p>
+    </aside>
+  </div>
+
+  <dialog class="editor" id="editor" aria-labelledby="editor-title">
+    <form class="editor-form" id="editor-form" novalidate>
+      <header class="editor-head">
+        <h2 class="editor-kicker" id="editor-title">Edit task</h2>
+        <button type="button" class="icon-btn editor-close" id="editor-close" aria-label="Close">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none"
+               stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
+          </svg>
+        </button>
+      </header>
+
+      <label class="sr-only" for="edit-text">Task name</label>
+      <input class="editor-title" id="edit-text" type="text" maxlength="200" required>
+      <p class="editor-created" id="edit-created"></p>
+
+      <div class="editor-grid">
+        <div class="field">
+          <label for="edit-due">Due</label>
+          <div class="field-row">
+            <input id="edit-due" type="datetime-local">
+            <button type="button" class="ghost-btn" id="clear-due">Clear</button>
+          </div>
+        </div>
+
+        <fieldset class="field priority-field">
+          <legend>Importance</legend>
+          <div class="priority-picker">
+            <label class="prio prio-1">
+              <input type="radio" name="priority" value="1">
+              <span><i class="prio-dot" aria-hidden="true"></i>Low</span>
+            </label>
+            <label class="prio prio-2">
+              <input type="radio" name="priority" value="2">
+              <span><i class="prio-dot" aria-hidden="true"></i>Medium</span>
+            </label>
+            <label class="prio prio-3">
+              <input type="radio" name="priority" value="3">
+              <span><i class="prio-dot" aria-hidden="true"></i>High</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field workspace-field">
+          <legend>Workspace</legend>
+          <div class="workspace-picker">
+            <label class="workspace-option">
+              <input type="radio" name="workspace" value="personal">
+              <span><i class="workspace-dot" aria-hidden="true"></i>Personal</span>
+            </label>
+            <label class="workspace-option">
+              <input type="radio" name="workspace" value="work">
+              <span><i class="workspace-dot" aria-hidden="true"></i>Work</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <section class="field subtasks-field">
+        <div class="field-head">
+          <label id="subtasks-label">Sub-tasks</label>
+          <span class="field-hint">Optional. Split the job into steps.</span>
+        </div>
+        <ul class="subtask-edit-list" id="subtask-list" aria-labelledby="subtasks-label"></ul>
+        <div class="subtask-add">
+          <label class="sr-only" for="subtask-input">New sub-task</label>
+          <input id="subtask-input" type="text" maxlength="120" placeholder="Add a sub-task">
+          <button type="button" class="ghost-btn" id="subtask-add-btn">Add</button>
+        </div>
+      </section>
+
+      <footer class="editor-foot">
+        <button type="button" class="danger-btn" id="editor-delete">Delete</button>
+        <div class="editor-foot-right">
+          <button type="button" class="ghost-btn" id="editor-cancel">Cancel</button>
+          <button type="submit" class="primary-btn">Save</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <template id="task-template">
+    <li class="task">
+      <input class="task-toggle" type="checkbox">
+      <span class="task-priority" role="img" data-level="1"><i></i><i></i><i></i></span>
+      <button class="task-open" type="button">
+        <span class="task-text"></span>
+        <span class="task-meta">
+          <span class="task-workspace" data-workspace="personal">Personal</span>
+          <time class="task-created"></time>
+          <span class="task-due" hidden>
+            <svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" fill="none"
+                 stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="7"/>
+              <path d="M10 6v4l2.5 1.5"/>
+            </svg>
+            <span class="timer-label"></span>
+          </span>
+        </span>
+      </button>
+      <span class="task-progress" role="img" hidden>
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <circle class="ring-track" cx="16" cy="16" r="13"/>
+          <circle class="ring-fill" cx="16" cy="16" r="13" transform="rotate(-90 16 16)"/>
+          <text x="16" y="16.5" text-anchor="middle" dominant-baseline="middle">0%</text>
+        </svg>
+      </span>
+    </li>
+  </template>
+
+  <script src="app.js?v=20261129a"></script>
+  <script src="monitor.js?v=20261129a"></script>
+</body>
+</html>
