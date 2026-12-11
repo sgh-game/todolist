@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAFAF7'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='%232F6B4F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Vazirmatn:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
       var root = document.documentElement;
@@ -28,7 +28,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=20261211b">
+  <link rel="stylesheet" href="style.css?v=20261211d">
 </head>
 <body>
   <div class="shell">
@@ -92,7 +92,7 @@
 
       <form class="add-form" id="add-form" autocomplete="off">
         <label class="sr-only" for="new-task">New task</label>
-        <input id="new-task" name="text" type="text" maxlength="200"
+        <input id="new-task" name="text" type="text" maxlength="200" dir="auto"
                placeholder="What needs doing?" required>
         <button type="submit">Add</button>
       </form>
@@ -201,7 +201,7 @@
       </header>
 
       <label class="sr-only" for="edit-text">Task name</label>
-      <input class="editor-title" id="edit-text" type="text" maxlength="200" required>
+      <input class="editor-title" id="edit-text" type="text" maxlength="200" dir="auto" required>
       <p class="editor-created" id="edit-created"></p>
 
       <div class="field note-field">
@@ -209,7 +209,7 @@
           <label for="edit-note">Note</label>
           <span class="field-hint" id="note-count">0/256</span>
         </div>
-        <textarea id="edit-note" maxlength="256" rows="2"
+        <textarea id="edit-note" maxlength="256" rows="2" dir="auto"
                   placeholder="Optional note"></textarea>
       </div>
 
@@ -285,7 +285,7 @@
       <input class="task-toggle" type="checkbox">
       <span class="task-priority" role="img" data-level="1"><i></i><i></i><i></i></span>
       <button class="task-open" type="button">
-        <span class="task-text"></span>
+        <span class="task-text" dir="auto"></span>
         <span class="task-meta">
           <span class="task-workspace" data-workspace="personal">Personal</span>
           <time class="task-created"></time>
@@ -309,7 +309,7 @@
     </li>
   </template>
 
-  <script src="app.js?v=20261211b"></script>
-  <script src="monitor.js?v=20261211b"></script>
+  <script src="app.js?v=20261211d"></script>
+  <script src="monitor.js?v=20261211d"></script>
 </body>
 </html>

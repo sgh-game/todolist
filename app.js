@@ -390,6 +390,7 @@ function buildSubtaskRow(subtask) {
   input.type = "text";
   input.className = "subtask-text";
   input.maxLength = 120;
+  input.dir = "auto";
   input.value = subtask.text;
   input.placeholder = "Sub-task";
   input.setAttribute("aria-label", "Sub-task name");
