@@ -28,7 +28,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=20261129a">
+  <link rel="stylesheet" href="style.css?v=20261211b">
 </head>
 <body>
   <div class="shell">
@@ -204,6 +204,15 @@
       <input class="editor-title" id="edit-text" type="text" maxlength="200" required>
       <p class="editor-created" id="edit-created"></p>
 
+      <div class="field note-field">
+        <div class="field-head">
+          <label for="edit-note">Note</label>
+          <span class="field-hint" id="note-count">0/256</span>
+        </div>
+        <textarea id="edit-note" maxlength="256" rows="2"
+                  placeholder="Optional note"></textarea>
+      </div>
+
       <div class="editor-grid">
         <div class="field">
           <label for="edit-due">Due</label>
@@ -300,7 +309,7 @@
     </li>
   </template>
 
-  <script src="app.js?v=20261129a"></script>
-  <script src="monitor.js?v=20261129a"></script>
+  <script src="app.js?v=20261211b"></script>
+  <script src="monitor.js?v=20261211b"></script>
 </body>
 </html>

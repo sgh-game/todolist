@@ -34,6 +34,8 @@ const els = {
   editorDelete: document.querySelector("#editor-delete"),
   editText: document.querySelector("#edit-text"),
   editCreated: document.querySelector("#edit-created"),
+  editNote: document.querySelector("#edit-note"),
+  noteCount: document.querySelector("#note-count"),
   editDue: document.querySelector("#edit-due"),
   clearDue: document.querySelector("#clear-due"),
   subtaskList: document.querySelector("#subtask-list"),
@@ -88,6 +90,7 @@ function normalizeTask(task) {
     done: Boolean(task.done),
     createdAt: toTime(task.createdAt, Date.now()),
     dueAt: toTime(task.dueAt, null),
+    note: typeof task.note === "string" ? task.note.slice(0, 256) : "",
     priority: priority >= 1 && priority <= 3 ? priority : 1,
     workspace: task.workspace === "work" ? "work" : "personal",
     subtasks,
@@ -406,12 +409,19 @@ function updateClearDue() {
   els.clearDue.hidden = !els.editDue.value;
 }
 
+function updateNoteCount() {
+  const count = els.editNote.value.length;
+  els.noteCount.textContent = `${count}/256`;
+}
+
 function openEditor(id) {
   const task = tasks.find((item) => item.id === id);
   if (!task) return;
 
   editingId = id;
   els.editText.value = task.text;
+  els.editNote.value = task.note || "";
+  updateNoteCount();
   els.editDue.value = task.dueAt ? toLocalInput(task.dueAt) : "";
   els.editCreated.textContent = `Created ${formatDateTime(task.createdAt)}`;
 
@@ -463,6 +473,7 @@ els.editorForm.addEventListener("submit", (event) => {
   }
 
   task.text = text;
+  task.note = els.editNote.value.trim().slice(0, 256);
   task.dueAt = els.editDue.value ? toTime(els.editDue.value, null) : null;
   task.priority =
     Number(els.editorForm.querySelector('input[name="priority"]:checked')?.value) || 1;
@@ -509,6 +520,7 @@ els.clearDue.addEventListener("click", () => {
 });
 
 els.editDue.addEventListener("input", updateClearDue);
+els.editNote.addEventListener("input", updateNoteCount);
 
 els.subtaskAddBtn.addEventListener("click", addSubtask);
 
@@ -550,6 +562,7 @@ els.form.addEventListener("submit", (event) => {
     done: false,
     createdAt: Date.now(),
     dueAt: null,
+    note: "",
     priority: 2,
     workspace: workspaceFilter === "all" ? "personal" : workspaceFilter,
     subtasks: [],
