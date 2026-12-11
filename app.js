@@ -364,7 +364,7 @@ function setTheme(theme, persist = true) {
     dark ? "Switch to light theme" : "Switch to dark theme"
   );
   els.themeToggle.title = dark ? "Switch to light theme" : "Switch to dark theme";
-  if (els.themeColor) els.themeColor.content = dark ? "#151412" : "#fafaf7";
+  if (els.themeColor) els.themeColor.content = dark ? "#151412" : "#f7f3e9";
   if (persist) {
     try {
       localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
