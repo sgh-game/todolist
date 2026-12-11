@@ -207,6 +207,10 @@ h1 {
   color: var(--ink);
 }
 
+a.settings-item {
+  text-decoration: none;
+}
+
 .settings-item--toggle {
   position: relative;
 }

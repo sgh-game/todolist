@@ -790,6 +790,10 @@ els.settingsToggle.addEventListener("click", () => {
 
 els.monitorCheckbox.addEventListener("change", closeSettings);
 
+els.settingsMenu.addEventListener("click", (event) => {
+  if (event.target.closest("a.settings-item")) closeSettings();
+});
+
 document.addEventListener("click", (event) => {
   if (els.settingsMenu.hidden) return;
   if (els.settings.contains(event.target)) return;
