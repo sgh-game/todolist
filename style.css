@@ -1269,6 +1269,51 @@ html[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-in
   cursor: pointer;
 }
 
+.subtask-handle {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 14px;
+  height: 26px;
+  color: var(--faint);
+  cursor: grab;
+  touch-action: none;
+  transition: color 0.15s ease;
+}
+
+.subtask-handle:hover {
+  color: var(--muted);
+}
+
+.subtask-handle:active {
+  cursor: grabbing;
+}
+
+.subtask-edit.is-dragging {
+  opacity: 0.35;
+}
+
+.subtask-shadow {
+  display: flex;
+  align-items: center;
+  margin: 0.15rem 0;
+  padding: 0.35rem 0.55rem;
+  border: 1px dashed var(--faint);
+  border-radius: 7px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 0.88rem;
+  list-style: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+.subtask-shadow-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
 .subtask-text {
   flex: 1;
   min-width: 0;

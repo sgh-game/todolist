@@ -2,6 +2,7 @@ const STORAGE_KEY = "todos.v1";
 const THEME_KEY = "todos.theme";
 const RING_RADIUS = 13;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+const SUBTASK_DROP_DEADBAND = 10;
 const PRIORITY_LABELS = { 1: "Low", 2: "Medium", 3: "High" };
 const WORKSPACE_LABELS = { personal: "Personal", work: "Work" };
 
@@ -395,6 +396,13 @@ function buildSubtaskRow(subtask) {
   input.placeholder = "Sub-task";
   input.setAttribute("aria-label", "Sub-task name");
 
+  const handle = document.createElement("span");
+  handle.className = "subtask-handle";
+  handle.draggable = true;
+  handle.setAttribute("aria-hidden", "true");
+  handle.innerHTML =
+    '<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true" fill="currentColor"><circle cx="3" cy="4" r="1.1"/><circle cx="7" cy="4" r="1.1"/><circle cx="3" cy="8" r="1.1"/><circle cx="7" cy="8" r="1.1"/><circle cx="3" cy="12" r="1.1"/><circle cx="7" cy="12" r="1.1"/></svg>';
+
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "icon-btn subtask-remove";
@@ -402,7 +410,7 @@ function buildSubtaskRow(subtask) {
   remove.innerHTML =
     '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l8 8M14 6l-8 8"/></svg>';
 
-  row.append(check, input, remove);
+  row.append(handle, check, input, remove);
   return row;
 }
 
@@ -458,6 +466,155 @@ function addSubtask() {
   els.subtaskInput.value = "";
   els.subtaskInput.focus();
 }
+
+/* Sub-task drag reordering */
+
+let draggedSubtask = null;
+let subtaskShadow = null;
+let dragPoint = null;
+
+function makeSubtaskShadow(row) {
+  const shadow = document.createElement("li");
+  shadow.className = "subtask-shadow";
+  shadow.setAttribute("aria-hidden", "true");
+
+  const text = document.createElement("span");
+  text.className = "subtask-shadow-text";
+  text.dir = "auto";
+  text.textContent = row.querySelector(".subtask-text").value.trim() || "Sub-task";
+
+  shadow.append(text);
+
+  // Run the entrance with the Web Animations API so re-inserting the shadow
+  // while it moves does not restart a CSS animation.
+  shadow.animate?.(
+    [
+      { opacity: 0, transform: "scaleY(0.7)" },
+      { opacity: 1, transform: "none" },
+    ],
+    { duration: 160, easing: "ease-out" }
+  );
+
+  return shadow;
+}
+
+function clearSubtaskDrag() {
+  draggedSubtask?.classList.remove("is-dragging");
+  subtaskShadow?.remove();
+  draggedSubtask = null;
+  subtaskShadow = null;
+  dragPoint = null;
+}
+
+function commitSubtaskDrag() {
+  if (draggedSubtask && subtaskShadow?.parentNode === els.subtaskList) {
+    els.subtaskList.insertBefore(draggedSubtask, subtaskShadow);
+  }
+  clearSubtaskDrag();
+}
+
+function dragPointInList() {
+  if (!dragPoint) return false;
+  const rect = els.subtaskList.getBoundingClientRect();
+  return (
+    dragPoint.x >= rect.left &&
+    dragPoint.x <= rect.right &&
+    dragPoint.y >= rect.top &&
+    dragPoint.y <= rect.bottom
+  );
+}
+
+function moveSubtaskShadow(clientY) {
+  if (!subtaskShadow) return;
+
+  const before = subtaskShadow.getBoundingClientRect();
+  const style = getComputedStyle(subtaskShadow);
+  const shift =
+    subtaskShadow.offsetHeight +
+    (parseFloat(style.marginTop) || 0) +
+    (parseFloat(style.marginBottom) || 0);
+
+  const rows = [...els.subtaskList.querySelectorAll(".subtask-edit")].filter(
+    (row) => row !== draggedSubtask
+  );
+
+  // Midpoints as if the shadow took no space, so the shadow's own slot cannot
+  // feed back into the decision.
+  const mids = rows.map((row) => {
+    const rect = row.getBoundingClientRect();
+    const shifted =
+      subtaskShadow.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING;
+    return rect.top - (shifted ? shift : 0) + rect.height / 2;
+  });
+  const current = rows.filter(
+    (row) => row.compareDocumentPosition(subtaskShadow) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).length;
+
+  let slot = mids.filter((mid) => mid < clientY).length;
+
+  // Deadband keeps the shadow still while the pointer sits on a border.
+  if (slot > current) {
+    while (slot > current && clientY < mids[slot - 1] + SUBTASK_DROP_DEADBAND) slot -= 1;
+  } else if (slot < current) {
+    while (slot < current && clientY > mids[slot] - SUBTASK_DROP_DEADBAND) slot += 1;
+  }
+
+  els.subtaskList.insertBefore(subtaskShadow, rows[slot] ?? null);
+
+  const after = subtaskShadow.getBoundingClientRect();
+  const delta = before.top - after.top;
+  if (delta && subtaskShadow.animate) {
+    subtaskShadow.animate(
+      [{ transform: `translateY(${delta}px)` }, { transform: "none" }],
+      { duration: 150, easing: "ease-out" }
+    );
+  }
+}
+
+els.subtaskList.addEventListener("dragstart", (event) => {
+  const handle = event.target.closest(".subtask-handle");
+  const row = handle?.closest(".subtask-edit");
+  if (!row) return;
+
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", row.dataset.id || "");
+  event.dataTransfer.setDragImage(row, 18, 18);
+
+  draggedSubtask = row;
+  dragPoint = null;
+  subtaskShadow = makeSubtaskShadow(row);
+  row.after(subtaskShadow);
+  // Defer hiding so the browser can snapshot the row as the drag image.
+  setTimeout(() => {
+    if (draggedSubtask === row) row.classList.add("is-dragging");
+  }, 0);
+});
+
+els.subtaskList.addEventListener("dragover", (event) => {
+  if (!draggedSubtask) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+  moveSubtaskShadow(event.clientY);
+});
+
+// Track the pointer anywhere on the page so dragend knows if it ended inside.
+document.addEventListener("dragover", (event) => {
+  if (draggedSubtask) dragPoint = { x: event.clientX, y: event.clientY };
+});
+
+els.subtaskList.addEventListener("drop", (event) => {
+  if (!draggedSubtask) return;
+  event.preventDefault();
+  commitSubtaskDrag();
+});
+
+// Chrome can skip the drop when the pointer settles on a new row just before
+// release, so fall back to committing from dragend when the pointer is inside.
+els.subtaskList.addEventListener("dragend", () => {
+  if (!draggedSubtask) return;
+  if (dragPointInList()) commitSubtaskDrag();
+  else clearSubtaskDrag();
+});
 
 els.editorForm.addEventListener("submit", (event) => {
   event.preventDefault();
