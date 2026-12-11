@@ -335,9 +335,10 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
 
 .toolbar-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 0.4rem 1rem;
 }
 
 .toolbar-row--filters {
@@ -1524,7 +1525,15 @@ html[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-in
   }
 
   .filters {
-    gap: 1.1rem;
+    gap: 1rem;
+  }
+
+  .workspace-control > span {
+    display: none;
+  }
+
+  .workspace-control {
+    padding-left: 0;
   }
 
   .editor-form {
